@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="System">
+<title>Real-Life Fitness System</title>
+<meta name="claude:search" content="A fitness quest tracker styled as a dark blue RPG system window. Check off push, pull, core, leg, muscle-up and handstand exercises to earn XP and levels. Inspired by Solo Leveling.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03050c;--mid:#08122b;--blue:#2f7bff;--ice:#8ff3ff;--tx:#eef4ff;--mut:#9fb0d0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:radial-gradient(ellipse at 50% -10%,#12316e,var(--mid) 35%,var(--bg) 75%) fixed var(--bg);color:var(--tx);font:500 17px/1.45 Rajdhani,sans-serif;min-height:100vh}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+main,header,nav{position:relative;z-index:1;max-width:1050px;margin:auto;padding:14px}
+h1,h2,h3{font-family:Orbitron,sans-serif;line-height:1.2;text-shadow:0 0 14px var(--blue)}h1{font-size:clamp(1.6rem,7vw,3rem)}h2{font-size:1.3rem;margin:18px 0 6px}h3{font-size:.95rem}
+.panel{background:#0b1a3dbb;border:1px solid var(--blue);box-shadow:0 0 18px #2f7bff55,inset 0 0 24px #2f7bff22;backdrop-filter:blur(8px);padding:16px;margin:12px 0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.in{animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateY(10px);filter:blur(5px)}}
+button,input{font:700 1rem Rajdhani,sans-serif;color:var(--tx);min-height:46px;border:1px solid var(--blue);background:#061027;padding:8px 14px}
+button{cursor:pointer;transition:.2s}button:hover{box-shadow:0 0 16px var(--blue);color:var(--ice)}:focus-visible{outline:3px solid var(--ice)}
+input{width:100%;margin:2px 0 10px}label{color:var(--mut)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;position:sticky;top:env(safe-area-inset-top,0);background:#03050cee;z-index:3;padding:8px}
+nav button{padding:4px;font-size:.9rem}nav [aria-current]{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{margin:0;display:flex;flex-direction:column;gap:8px;transition:transform .2s}.card:hover{transform:translateY(-3px)}
+.art{position:relative;aspect-ratio:10/7;background:linear-gradient(#0d2457,#030817);overflow:hidden}.art svg,.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.art:hover>*{transform:scale(1.06)}
+.tag{color:var(--mut);font-size:.8rem;overflow-wrap:anywhere}.done{border-color:var(--ice);animation:flash .8s}.done .art{box-shadow:inset 0 0 30px #8ff3ff88}
+@keyframes flash{30%{box-shadow:0 0 40px var(--ice)}}
+.card label{display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid var(--blue);padding:0 12px;cursor:pointer;color:var(--tx);margin-top:auto}
+.card input{width:22px;min-height:22px;margin:0;accent-color:var(--blue)}
+.rest{border-style:dashed;justify-content:center;align-items:center;text-align:center}
+.bar{height:12px;border:1px solid var(--blue);margin:4px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--ice));transition:width .7s}
+.wide{aspect-ratio:auto;height:170px}.big{font:800 2.4rem Orbitron;color:var(--ice)}
+#toast{position:fixed;z-index:5;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#08183cf5;border:1px solid var(--ice);box-shadow:0 0 24px var(--blue);padding:12px 18px;transition:.35s;transform:translateX(130%);visibility:hidden}#toast.on{transform:none;visibility:visible}
+#load{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;text-align:center;padding:20px}#load .bar{width:240px;margin:16px auto}#load i{animation:fill 1.6s forwards}@keyframes fill{from{width:0}to{width:100%}}
+body{background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--blue) 38%,var(--bg)),color-mix(in srgb,var(--blue) 12%,var(--bg)) 35%,var(--bg) 75%) fixed var(--bg)}
+.panel{box-shadow:0 0 18px color-mix(in srgb,var(--blue) 40%,transparent),inset 0 0 24px color-mix(in srgb,var(--blue) 15%,transparent);background:color-mix(in srgb,var(--blue) 12%,#050a18dd)}
+.art{background:linear-gradient(color-mix(in srgb,var(--blue) 28%,var(--bg)),var(--bg))}.art svg>path{stroke:var(--blue)}.art svg g{stroke:var(--ice)}
+.art:after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--ice);box-shadow:0 0 14px 4px var(--blue);opacity:.6;animation:scan 3.5s linear infinite}@keyframes scan{from{top:-5%}to{top:105%}}
+#view .card:not(.done){animation:in .5s ease backwards}.grid .card:nth-child(2){animation-delay:.08s}.grid .card:nth-child(3){animation-delay:.16s}.grid .card:nth-child(n+4){animation-delay:.24s}
+.bar i{background-size:200% 100%;background-image:linear-gradient(90deg,var(--blue),var(--ice),var(--blue));animation:shine 2.5s linear infinite}@keyframes shine{to{background-position:-200% 0}}
+nav [aria-current]{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 18px var(--ice)}}
+h1{animation:glitch 4s steps(1) infinite}@keyframes glitch{92%{text-shadow:-3px 0 var(--ice),3px 0 var(--blue)}95%{text-shadow:3px 0 var(--ice),-3px 0 var(--blue)}98%{text-shadow:0 0 14px var(--blue)}}
+@media(prefers-reduced-motion:reduce){.art:after{display:none}*{animation-duration:.01s!important;transition:none!important}}
+#lamps{position:relative;z-index:1;display:flex;justify-content:space-around;font-size:2rem;pointer-events:none}#lamps span{transform-origin:top;animation:swing 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px var(--ice))}#lamps span:before{content:"";display:block;width:1px;height:18px;margin:auto;background:var(--ice)}#lamps span:nth-child(even){animation-delay:-1.5s}@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+nav{grid-template-columns:repeat(3,1fr)}nav button{font-size:.75rem;overflow-wrap:anywhere}select{width:100%;min-height:46px;background:var(--bg);color:var(--tx);border:1px solid var(--blue);font:700 1rem Rajdhani,sans-serif;margin:4px 0 10px}
+.pt{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--blue);font-size:1.25rem}.pt.nx{color:var(--ice);font-weight:700}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div style="position:relative;z-index:2;display:flex;justify-content:flex-end;gap:8px;padding:8px 14px"><button id="colBtn">🎨 Colors</button><button id="sfxBtn"></button><button id="musBtn" aria-pressed="false">🎵 أناشيد</button><button id="pickBtn">Choose songs</button><input id="songFile" type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden></div>
+<div id="colors" class="panel" hidden style="position:relative;z-index:2;max-width:420px;margin:0 auto"><h3>System colors</h3><p style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button data-c="#0f9d76,#ffd87a">رمضان</button><button data-c="#2f7bff,#8ff3ff">Blue</button><button data-c="#8b3dff,#e0b8ff">Shadow</button><button data-c="#e0243f,#ffb0a8">Red</button><button data-c="#0fa968,#9dffd0">Green</button><button data-c="#c48a00,#ffe38a">Gold</button></p><label>Main color<input type="color" id="c1"></label><label>Glow color<input type="color" id="c2"></label></div>
+<div id="lamps" aria-hidden="true"><span>🏮</span><span>⭐</span><span>🌙</span><span>⭐</span><span>🏮</span></div>
+<div id="load" hidden role="status"><h2 id="loadText"></h2><div class="bar"><i></i></div></div>
+<main id="welcome" hidden class="in">
+<h2 lang="ar">🌙 رمضان كريم</h2><p>[System activation]</p><h1>Your journey begins now</h1><h2>Welcome, Player.</h2><p>“Your evolution starts with a single step.”</p>
+<div id="hero"></div>
+<form class="panel" id="reg"><h3>Player registration</h3>
+<label>Name<input id="name" required maxlength="30" autocomplete="off"></label>
+<label>Age (optional)<input id="age" type="number" min="1" max="120"></label>
+<label>Weight, kg (optional)<input id="weight" type="number" min="1" step="any"></label>
+<label>Height, cm (optional)<input id="height" type="number" min="1" step="any"></label>
+<button>[ Start journey ]</button><p class="tag">Saved only in this browser.</p></form></main>
+<div id="app" hidden><header><p class="tag">[System interface]</p><h2 id="hi"></h2></header>
+<nav aria-label="Main"></nav><main id="view"></main></div>
+<div id="toast" role="status"></div>
+<script>
+// Diagram: [headX, headY, body path, equipment path] in a 100x70 box
+const G='M5 62H95',BAR='M15 8H85';
+const X=(n,r,f,d,note)=>({n,r,f,d,note,id:n.toLowerCase().replace(/[()]/g,'').replace(/\W+/g,'-')});
+const REST={rest:1};
+const up=[50,18,'M38 8L43 24H57L62 8M50 24V45L45 62M50 45L55 62',BAR];
+const push=[22,30,'M28 34L60 46L88 60M30 35L34 48L30 60',G];
+const aus=[22,34,'M28 38L56 46L88 61M30 38L34 22','M15 22H60M15 22V62M60 22V62'];
+const wall=[50,53,'M38 62L44 45H56L62 62M50 45V25L47 6M50 25L53 6','M5 63H95M65 2V63'];
+const Q={
+'Push':[X('Normal Push-up','10 reps',push),REST,X('Wide Push-up','10 reps',[50,22,'M50 30V48L45 62M50 48L55 62M50 32L28 40L18 60M50 32L72 40L82 60',G],'Front view: hands wider than shoulders'),X('Close Grip Push-up','10 reps',[50,22,'M50 30V48L45 62M50 48L55 62M50 32L38 46L48 60M50 32L62 46L52 60',G],'Front view: hands close together'),REST,X('Decline Push-up','10 reps',[18,42,'M24 44L55 38L82 32M28 43L24 52L27 61','M5 62H95M76 34H94V62']),X('Dips','10 reps',[44,18,'M45 26L50 48L72 46L90 60M45 28L34 34L34 42','M5 62H95M10 42H36M14 42V62M32 42V62'],'Shown as bench dips'),X('Bar Dips','10 reps',[50,14,'M50 22V42L44 52L52 60M50 26L38 32L36 40M50 26L62 32L64 40','M22 40H40M60 40H78M26 40V66M74 40V66'],'Parallel bars')],
+'Pull':[X('Normal Pull-up','10 reps',up,'Overhand grip'),X('Chin-ups','10 reps',[50,14,'M45 8L40 25L50 24L60 25L55 8M50 24V45L45 62M50 45L55 62',BAR],'Underhand grip'),X('Australian Pull-up','10 reps',aus,'Shoulder-width grip'),X('Wide Australian Pull-up','',[50,32,'M14 16L32 40H68L86 16M50 40V54L40 64M50 54L60 64','M8 16H92'],'Wide grip'),X('Close Grip Australian Pull-up','',[50,32,'M46 16L36 38L50 40L64 38L54 16M50 40V54L40 64M50 54L60 64','M8 16H92'],'Hands close together')],
+'Shoulders & Core':[X('Pike Push-up','10 reps',[34,48,'M38 42L55 18L80 60M37 42L26 50L28 60',G]),X('Plank','1 minute',[20,40,'M26 44L58 50L88 60M30 45L28 60H16',G]),X('Crunch','10 reps',[30,42,'M35 46L52 60L68 42L78 60M35 46L50 38',G]),X('Russian Twist','10 reps',[34,26,'M38 34L50 56L68 40L82 46M40 38L54 46L62 50',G+'M60 50a5 5 0 1 0 10 0a5 5 0 1 0-10 0']),X('Leg Raises','10 reps',[14,56,'M20 58H52L60 14M24 60H40',G])],
+'Legs':[X('Squats','10 reps',[42,14,'M44 22L36 42L58 44L48 62M43 27L68 28',G])]};
+const S={
+'Muscle Up':[X('Dead Hang','1 minute',up,'Straight arms, relaxed hang'),X('Scapula Pull-ups','10 reps',[50,21,'M38 8L42 28H58L62 8M50 28V48L45 64M50 48L55 64',BAR+'M30 34V26L27 29M30 26L33 29'],'Arms straight, move the shoulder blades'),X('Assisted Pull-up','10 reps',[50,18,'M38 8L43 24H57L62 8M50 24V44L44 52L56 56',BAR+'M22 8L44 54H58L78 8'],'Band support'),X('Negative Pull-up','10 reps',[50,8,'M36 8L38 22L50 18L62 22L64 8M50 18V40L45 58M50 40L55 58',BAR+'M82 20V44L78 39M82 44L86 39'],'Lower slowly')],
+'Handstand':[X('Wall Plank','1 minute',[26,48,'M30 42L56 28L80 14M30 42L28 62','M5 63H95M82 2V63']),X('Wall Handstand Hold','1 minute',wall),X('Wall Heel Taps','1 minute',[50,53,'M38 62L44 45H56L62 62M50 45V25L63 8M50 25L40 6','M5 63H95M65 2V63M72 8l6-3M72 12h7']),X('Wall Freestanding Hold','1 minute',[50,53,'M38 62L44 45H56L62 62M50 45V25L48 5M50 25L64 10','M5 63H95M66 2V63']),X('Freestanding Hold (with spot)','1 minute',[40,53,'M30 62L36 45H46L52 62M41 45V25L40 6M41 25L44 6',G+'M72 17a5 5 0 1 0 .1 0M72 27V46L66 62M72 46L78 62M72 30L46 18']),X('Kick-up Practice','Practice',[34,46,'M24 62L36 40L58 32L74 8M58 32L76 52',G]),X('Try Full Handstand','Supervised attempt',[50,53,'M40 62L45 45H55L60 62M50 45V5',G])]};
+const flat=o=>Object.values(o).flat().filter(e=>!e.rest),B=flat(Q),SK=flat(S),ALL=B.concat(SK);
+// Put finished art in images/<name>.png beside the page; it replaces the diagram automatically.
+const svg=f=>`<svg viewBox="0 0 100 70" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${f[3]}" stroke="#2f7bff" stroke-width="1.5"/><g stroke="#8ff3ff" stroke-width="3.5"><path d="${f[2]}"/><circle cx="${f[0]}" cy="${f[1]}" r="5"/></g></svg>`;
+const art=(id,f,alt,c='')=>`<div class="art ${c}" role="img" aria-label="${alt} diagram">${svg(f)}<img src="images/${id}.png" alt="${alt}" onerror="this.remove()"></div>`;
+let st={name:'',done:{},past:0},tab='home',ok=true,tm;
+try{Object.assign(st,JSON.parse(localStorage.getItem('sys')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sys',JSON.stringify(st))}catch(e){ok=false}};
+const $=i=>document.getElementById(i),n=l=>l.filter(e=>st.done[e.id]).length;
+const total=()=>st.past+n(ALL),xp=()=>total()*10,level=()=>1+Math.floor(xp()/100);
+const bar=(label,v,m)=>`<p>${label}: ${v}/${m}</p><div class="bar" role="progressbar" aria-label="${label}" aria-valuenow="${v}" aria-valuemax="${m}"><i style="width:${v/m*100}%"></i></div>`;
+const status=()=>`<div class="panel"><h3 id="pn"></h3><p class="big">Level ${level()}</p>${bar('Experience to next level',xp()%100,100)}<p>Total XP: ${xp()}<br>Completed exercises: ${total()}</p>${bar('Basics this session',n(B),B.length)}${bar('Skills this session',n(SK),SK.length)}</div>`;
+let q;
+const card=e=>e.rest?`<div class="panel card rest"><h3>Rest</h3><p class="big">2:00</p><button data-rest>Start rest timer</button></div>`:(q++,`<article class="panel card ${st.done[e.id]?'was':''}" id="c-${e.id}"><p class="tag">[Quest ${String(ALL.indexOf(e)+1).padStart(3,'0')}]</p>${art(e.id,e.f,e.n)}<h3>${e.n}</h3><p>${e.r||'Reps: your choice'}${e.note?'<br><span class="tag">'+e.note+'</span>':''}</p><p class="tag">Art pending: ${e.id}.png</p><label><input type="checkbox" data-id="${e.id}" ${st.done[e.id]?'checked':''}><span>${st.done[e.id]?'Completed':'Complete quest'}</span></label></article>`);
+const CITY={'مكة المكرمة':[21.42,39.83],'المدينة المنورة':[24.47,39.61],'الرياض':[24.71,46.68],'القاهرة':[30.04,31.24],'الجزائر':[36.75,3.06],'الرباط':[34.02,-6.84],'تونس':[36.81,10.18],'طرابلس':[32.89,13.19],'عمّان':[31.95,35.93],'دمشق':[33.51,36.29],'غزة':[31.5,34.47],'بغداد':[33.31,44.36]};
+const METHOD={'رابطة العالم الإسلامي':[18,17],'أم القرى':[18.5,0],'الهيئة المصرية':[19.5,17.5],'الجزائر':[18,17],'كراتشي':[18,18],'أمريكا الشمالية ISNA':[15,15]};
+function times(date,lat,lng,[fa,ia]){const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),mod=(a,n)=>(a%n+n)%n;
+ const D=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12)/864e5-10957.5-lng/360,g=357.529+.98560028*D,q=280.459+.98564736*D,L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-36e-8*D;
+ const ra=Math.atan2(cos(e)*sin(L),cos(L))/R/15,eq=mod(q/15-ra+12,24)-12,dec=Math.asin(sin(e)*sin(L))/R,noon=12-lng/15-eq;
+ const T=a=>Math.acos((-sin(a)-sin(lat)*sin(dec))/(cos(lat)*cos(dec)))/R/15,asr=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*R)))/R,set=noon+T(.833),tz=-date.getTimezoneOffset()/60;
+ return [['الفجر',noon-T(fa)],['الشروق',noon-T(.833)],['الظهر',noon],['العصر',noon+T(-asr)],['المغرب',set],['العشاء',ia?noon+T(ia):set+1.5]].map(([n,h])=>[n,isNaN(h)?null:Math.round(mod(h+tz,24)*60)%1440])}
+function prayer(){const city=st.city||'مكة المكرمة',m=st.method||'رابطة العالم الإسلامي',p=city=='gps'&&st.gps||CITY[city]||CITY['مكة المكرمة'],now=new Date(),t=times(now,p[0],p[1],METHOD[m]),cur=now.getHours()*60+now.getMinutes(),next=t.find(x=>x[0]!='الشروق'&&x[1]>cur)||t[0];
+ const opt=(k,sel,txt=k)=>`<option value="${k}" ${k==sel?'selected':''}>${txt}</option>`;
+ return `<div dir="rtl" lang="ar"><h2>🕌 أوقات الصلاة</h2><div class="panel"><label>المدينة<select id="city">${Object.keys(CITY).map(k=>opt(k,city)).join('')}${st.gps?opt('gps',city,'موقعي'):''}</select></label><button id="gps">📍 استخدم موقعي</button><label><br>طريقة الحساب<select id="method">${Object.keys(METHOD).map(k=>opt(k,m)).join('')}</select></label></div><div class="panel">${t.map(x=>`<div class="pt ${x==next?'nx':''}"><span>${x[0]}${x==next?' (القادمة)':''}</span><bdi>${x[1]==null?'—':String(x[1]/60|0).padStart(2,'0')+':'+String(x[1]%60).padStart(2,'0')}</bdi></div>`).join('')}</div><p class="tag">أوقات محسوبة تقريبًا بتوقيت هاتفك، وقد تختلف دقائق. اعتمد على أذان مسجدك، خاصة في الصيام. اختر مدينة في نفس توقيتك.</p></div>`}
+document.addEventListener('change',e=>{if(e.target.id=='city'||e.target.id=='method'){st[e.target.id]=e.target.value;save();render()}});
+document.addEventListener('click',e=>{if(e.target.id!='gps')return;if(!navigator.geolocation)return toast('الموقع غير متاح');navigator.geolocation.getCurrentPosition(p=>{st.gps=[p.coords.latitude,p.coords.longitude];st.city='gps';save();render()},()=>toast('تعذّر تحديد الموقع'))});
+setInterval(()=>{if(tab=='prayer'&&document.activeElement.tagName!='SELECT')render()},60000);
+const SURA=[[1,'الفاتحة'],[18,'الكهف'],[23,'المؤمنون'],[36,'يس'],[38,'ص'],[55,'الرحمن'],[56,'الواقعة'],[67,'الملك'],[112,'الإخلاص'],[113,'الفلق'],[114,'الناس']];
+const QURL=n=>'https://server8.mp3quran.net/lhdan/'+String(n).padStart(3,'0')+'.mp3';
+const qa=new Audio();let qi=-1;
+const playQ=i=>{song.pause();if(i!=qi){qi=i%SURA.length;qa.src=QURL(SURA[qi][0])}qa.play().catch(()=>{});render()};
+qa.onended=()=>playQ(qi+1);qa.onplay=qa.onpause=()=>{if(tab=='quran')render()};
+qa.onerror=()=>{const n=String(SURA[qi][0]).padStart(3,'0');if(qa.src.includes('server8')){qa.src='https://cdn.mp3quran.net/download/audio/muhammad-luhaidan/r1/'+n+'.mp3';qa.play().catch(()=>{});return}qi=-1;toast(!navigator.onLine?'لا يوجد اتصال بالإنترنت':/claude/.test(location.hostname)?'البث لا يعمل داخل صفحة Claude، استخدم تطبيقك':'تعذّر الوصول لخادم التلاوة، جرّب الرابط')};
+const quran=()=>`<div dir="rtl" lang="ar"><h2>📖 القرآن الكريم</h2><p class="panel">تلاوة الشيخ محمد اللحيدان. تحتاج إلى الإنترنت، وتنتقل للسورة التالية تلقائيًا.</p>${SURA.map((s,i)=>{const on=i==qi&&!qa.paused;return `<div class="pt ${on?'nx':''}"><span>سورة ${s[1]}</span><span><button data-q="${i}">${on?'⏸ إيقاف':'▶ تشغيل'}</button> <a style="color:var(--ice);font-size:.9rem" href="${QURL(s[0])}" target="_blank" rel="noopener">رابط</a></span></div>`}).join('')}<p class="tag">المصدر: MP3Quran.net</p></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q;i==qi&&!qa.paused?qa.pause():playQ(i)});
+function render(anim){
+ q=0;const v=$('view');let h='';
+ if(tab=='home')h=art('dashboard-artwork',[50,14,'M50 22V44L36 64M50 44L64 64M50 28L28 14M50 28L72 14','M20 66H80M50 2a33 33 0 1 0 .1 0'],'Player','wide')+status()+'<p class="panel">Choose Basics or Skills when you are ready. Nothing starts on its own.</p>';
+ if(tab=='basics')h='<h2>[ Basic training quests ]</h2><p>Build your foundation.</p>'+Object.entries(Q).map(([k,l])=>`<h2>${k}</h2>${bar(k,n(l.filter(e=>!e.rest)),l.filter(e=>!e.rest).length)}<div class="grid">${l.map(card).join('')}</div>`).join('');
+ if(tab=='skills')h='<h2>[ Skill development ]</h2><p>Master your abilities. Unlock your potential.</p><p class="panel">First-month focus: muscle up and handstand. These are goals, not deadlines. Practise them with qualified supervision.</p>'+Object.entries(S).map(([k,l],i)=>`<section class="panel" style="${i?'border-color:var(--ice)':''}"><h2>[${k} — skill quest]</h2>${i?'<p>Balance and control.</p>':'<p>Pulling strength and transition.</p>'}${art(i?'handstand-skill':'muscle-up-skill',i?l[6].f:[50,24,'M36 38L34 24H66L64 38M50 24V46L44 62M50 46L56 62','M10 39H90M50 2l8 8M50 2l-8 8'],k,'wide')}${bar(k+' exercises',n(l),l.length)}<div class="grid">${l.map(card).join('')}</div></section>`).join('');
+ if(tab=='player status')h='<h2>[ Player status ]</h2>'+status()+'<div class="panel"><p>Each completed exercise earns 10 XP. Every 100 XP is one level. Unchecking removes that XP.</p><p>A checked exercise records practice. It does not mean a skill is mastered.</p><button id="new">Start a new session</button><p class="tag">Clears the checkboxes and keeps your XP and total.</p></div>';
+ if(tab=='prayer')h=prayer();
+ if(tab=='quran')h=quran();
+ v.innerHTML=h+'<p class="tag">This is a tracker, not medical or coaching advice. Listed amounts are references. Rest as needed and stop if something hurts.</p>'+(ok?'':'<p>Progress could not be saved in this browser.</p>');
+ if($('pn'))$('pn').textContent=st.name;
+ $('hi').textContent='Welcome back, '+st.name;
+ document.querySelector('nav').innerHTML=['home','basics','skills','player status','prayer','quran'].map(t=>`<button data-tab="${t}" ${t==tab?'aria-current="page"':''}>${t=='quran'?'القرآن 📖':t=='prayer'?'الصلاة 🕌':t.toUpperCase()}</button>`).join('');
+ if(anim){v.classList.remove('in');v.offsetWidth;v.classList.add('in')}
+}
+let ac,pad;
+const audio=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();if(ac.state!='running')ac.resume();return ac};
+function tone(f,at,len,type='sine',vol=.12){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+const SFX={tab:[[660,0,.09],[990,.05,.1]],start:[[220,0,.5],[330,.18,.5],[440,.36,.5],[880,.6,.9]],quest:[[523,0,.15],[784,.09,.18],[1047,.18,.45]],undo:[[440,0,.12],[294,.08,.18]],level:[[523,0,.2],[659,.12,.2],[784,.24,.2],[1047,.36,.8],[1319,.5,.8]],rest:[[880,0,.25],[880,.35,.25],[1175,.7,.6]]};
+function sfx(k){if(st.mute||!audio())return;SFX[k].forEach(a=>tone(...a,k=='tab'?'square':'triangle',k=='tab'?.04:.14))}
+const song=new Audio();song.volume=.5;
+let list=[],at=0;
+const show=on=>{const b=$('musBtn');b.textContent=on?'⏸ إيقاف':'🎵 أناشيد';b.setAttribute('aria-pressed',on)};
+const setSong=i=>{at=(i+list.length)%list.length;if(song.src)URL.revokeObjectURL(song.src);song.src=URL.createObjectURL(list[at])};
+song.onended=()=>{setSong(at+1);song.play().catch(()=>{})};
+const nasheeds=()=>Promise.all([1,2,3].map(i=>fetch('n'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(b=>{if(!list.length){list=b;setSong(0)}}).catch(()=>toast('تعذّر تحميل الأناشيد'));
+const db=fn=>{try{const r=indexedDB.open('sys-song2',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>fn(r.result.transaction('s','readwrite').objectStore('s'))}catch(e){}};
+db(s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result){list=[].concat(g.result);setSong(0)}else nasheeds()}});
+song.onplay=()=>show(true);song.onpause=()=>show(false);
+song.onerror=()=>toast('This audio file cannot be played');
+$('songFile').onchange=e=>{const f=[...e.target.files];if(!f.length)return;list=f;setSong(0);song.play().catch(()=>{});db(s=>s.put(f,'song'));toast(f.length+' song(s) added');e.target.value=''};
+function music(){if(!song.src)return toast('الأناشيد قيد التحميل');song.paused?song.play().catch(()=>{}):song.pause()}
+const label=()=>$('sfxBtn').textContent='Effects: '+(st.mute?'off':'on');label();
+function toast(a){const t=$('toast');t.innerHTML='<p class="tag">[System notification]</p><h3>'+a+'</h3>';t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),2200)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id=='sfxBtn'){st.mute=!st.mute;save();label();sfx('tab')}
+ if(b.id=='musBtn')music();
+ if(b.id=='pickBtn')$('songFile').click();
+ if(b.dataset.tab){sfx('tab');tab=b.dataset.tab;render(1);scrollTo({top:0,behavior:'smooth'})}
+ if(b.id=='new'){st.past+=n(ALL);st.done={};save();render();toast('Player progress updated')}
+ if('rest'in b.dataset){if(b.t){clearInterval(b.t);b.t=0;b.textContent='Start rest timer';b.previousElementSibling.textContent='2:00';return}
+  const end=Date.now()+120000;b.textContent='Cancel timer';b.t=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));b.previousElementSibling.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){clearInterval(b.t);b.t=0;b.textContent='Start rest timer';sfx('rest');toast('Rest period finished')}},250)}});
+// Update in place so running rest timers and scroll position survive.
+document.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const c=e.target.checked;c?st.done[id]=1:delete st.done[id];save();
+ const card=$('c-'+id);card.classList.toggle('done',c);e.target.nextElementSibling.textContent=c?'Completed':'Complete quest';
+ document.querySelectorAll('[role=progressbar]').forEach(p=>{const k=p.getAttribute('aria-label'),l=Q[k]?Q[k].filter(x=>!x.rest):S[k.replace(' exercises','')];if(!l)return;const v=n(l);p.firstChild.style.width=v/l.length*100+'%';p.previousElementSibling.textContent=`${k}: ${v}/${l.length}`});
+ const up=c&&xp()%100==0;sfx(up?'level':c?'quest':'undo');toast(up?'Level up':c?'Quest completed':'Player progress updated')});
+const enter=()=>{$('welcome').hidden=true;$('app').hidden=false;render(1)};
+function load(text,then){$('loadText').textContent=text;$('load').hidden=false;setTimeout(()=>{$('load').hidden=true;then()},1700)}
+$('hero').innerHTML=art('welcome-hero',[50,16,'M50 24V44L40 64M50 44L60 64M50 29L34 38L36 50M50 29L66 38L64 50','M15 66H85M25 66V8L50 1L75 8V66'],'Hero','wide');
+$('reg').addEventListener('submit',e=>{e.preventDefault();const name=$('name').value.trim();if(!name){$('name').value='';$('name').reportValidity();return}
+ Object.assign(st,{name,age:$('age').value,weight:$('weight').value,height:$('height').value});save();window.scrollTo(0,0);sfx('start');load('System activated. Welcome, '+name+'.',enter)});
+if(st.name)enter();else $('welcome').hidden=false;
+const paint=(a,b)=>{const s=document.documentElement.style;s.setProperty('--blue',a);s.setProperty('--ice',b);$('c1').value=a;$('c2').value=b};
+if(!st.ram){st.ram=1;delete st.c1;delete st.c2;save()}
+paint(st.c1||'#0f9d76',st.c2||'#ffd87a');
+const pick=(a,b)=>{st.c1=a;st.c2=b;save();paint(a,b)};
+$('c1').oninput=$('c2').oninput=()=>pick($('c1').value,$('c2').value);
+document.addEventListener('click',e=>{if(e.target.id=='colBtn')$('colors').hidden=!$('colors').hidden;const c=e.target.dataset.c;if(c)pick(...c.split(','))});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('change',e=>{if(still||!e.target.dataset.id||!e.target.checked)return;const r=e.target.getBoundingClientRect(),up=xp()%100==0,x=up?innerWidth/2:r.x+11,y=up?innerHeight/2:r.y+11;
+for(let i=0;i<(up?70:24);i++){const d=document.createElement('i'),a=Math.random()*6.3,m=40+Math.random()*(up?220:90);d.style.cssText=`position:fixed;z-index:8;left:${x}px;top:${y}px;width:6px;height:6px;pointer-events:none;background:var(--ice);box-shadow:0 0 8px var(--blue)`;document.body.append(d);d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*m}px,${Math.sin(a)*m}px) scale(0)`,opacity:0}],{duration:up?1200:700,easing:'ease-out'}).onfinish=()=>d.remove()}});
+song.addEventListener('play',()=>qa.pause());
+const cv=$('fx'),cx=cv.getContext('2d');
+if(cx&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const P=Array.from({length:40},()=>[Math.random(),Math.random(),Math.random()+.3]);
+ (function f(){cv.width=innerWidth;cv.height=innerHeight;cx.fillStyle=st.c2||'#ffd87a';cx.globalAlpha=.35;P.forEach(p=>{p[1]=(p[1]-p[2]/2500+1)%1;cx.fillRect(p[0]*cv.width,p[1]*cv.height,p[2]*2,p[2]*2)});requestAnimationFrame(f)})()}
+</script><p id="off" style="position:relative;z-index:2;text-align:center;padding:10px">Checking offline copy…</p>
+<script>(()=>{const o=document.getElementById('off'),no=why=>o.textContent='⚠ Not ready offline: '+why;
+if(!('serviceWorker'in navigator))return no('open in Safari over https');
+navigator.serviceWorker.register('sw.js').catch(e=>no('sw.js did not load'));
+const t=setInterval(async()=>{if(await caches.match(new URL('n3.mp3',location.href))){o.textContent='✓ Ready to use offline';clearInterval(t)}},1000);
+setTimeout(()=>{if(o.textContent[0]!='✓')no('check that all 7 files are uploaded together')},60000)})()</script></body></html>
