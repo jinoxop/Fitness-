@@ -143,7 +143,7 @@ let list=[],at=0;
 const show=on=>{const b=$('musBtn');b.textContent=on?'⏸ إيقاف':'🎵 أناشيد';b.setAttribute('aria-pressed',on)};
 const setSong=i=>{at=(i+list.length)%list.length;if(song.src)URL.revokeObjectURL(song.src);song.src=URL.createObjectURL(list[at])};
 song.onended=()=>{setSong(at+1);song.play().catch(()=>{})};
-const nasheeds=()=>Promise.all([1,2,3].map(i=>fetch('n'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(b=>{if(!list.length){list=b;setSong(0)}}).catch(()=>toast('تعذّر تحميل الأناشيد'));
+const nasheeds=()=>Promise.all([1,2,3,4].map(i=>fetch('n'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}))).then(b=>{if(!list.length){list=b;setSong(0)}}).catch(()=>toast('تعذّر تحميل الأناشيد'));
 const db=fn=>{try{const r=indexedDB.open('sys-song2',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>fn(r.result.transaction('s','readwrite').objectStore('s'))}catch(e){}};
 db(s=>{const g=s.get('song');g.onsuccess=()=>{if(g.result){list=[].concat(g.result);setSong(0)}else nasheeds()}});
 song.onplay=()=>show(true);song.onpause=()=>show(false);
